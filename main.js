@@ -29,33 +29,6 @@ let raf=0;function abre(){cancelAnimationFrame(raf);logo.classList.remove("solto
 if(PARADO||scrollY>200){quadro(9);txt.classList.add("v","pronto")}else abre();
 $("[data-repete]").onclick=()=>PARADO||abre();
 
-/* Sete saltos */
-const palco=$(".palco"),pf=$(".fig",palco),pl=$$(".l",palco),arcos=$(".arcos"),pal=$(".pal"),bot=$("[data-salta]"),quero=$("[data-quero]"),toq=$$("[data-l]");
-const ALT=[0,70,110,155,205,260,320];let atual=0,alvo=0,voando=false;
-const arco=i=>{const a=PE[i-1],b=PE[i],p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",`M${a} ${CHAO}Q${(a+b)/2} ${CHAO-2*ALT[i]} ${b} ${CHAO}`);p.setAttribute("pathLength","1");p.style.strokeDasharray="1 2";arcos.append(p);return p};
-const linhas=PE.map((_,i)=>i?arco(i):null);
-const risca=(i,u)=>{const p=linhas[i];p.style.strokeDashoffset=1-u;p.style.opacity=u>0?1:0};
-function mostra(i,anima=true){
-  pl.forEach((l,k)=>l.classList.toggle("on",k<=i));linhas.forEach((_,k)=>k&&risca(k,k<=i?1:0));
-  toq.forEach((b,k)=>b.setAttribute("aria-pressed",k==i));
-  $("[data-pal]").textContent=PAL[i][0];$("[data-txt]").textContent=PAL[i][1];
-  if(anima){pal.classList.remove("troca");void pal.offsetWidth;pal.classList.add("troca")}
-  bot.textContent=i==6?"Voltar ao primeiro":i==5?"Último salto":"Saltar";
-  zap(quero,`Olá! Vi o site da Gradual Pilates e quero marcar uma aula. A minha palavra da parede é ${PAL[i][0].toLowerCase()}.`);
-}
-function salta(){
-  if(voando||alvo==atual)return;
-  if(PARADO){atual=alvo;mexe(pf,PE[atual],CHAO,0);mostra(atual);return}
-  voando=true;const de=atual,ida=alvo>de,para=ida?de+1:alvo,h=ida?ALT[para]:120,dur=ida?520+ALT[para]*1.3:700,t0=performance.now();
-  (function f(n){const u=lim((n-t0)/dur,0,1),p=voo(PE[de],PE[para],h,u);mexe(pf,p.x,p.y,ida?p.r:-p.r);if(ida)risca(para,u);
-    if(u<1)return requestAnimationFrame(f);
-    atual=para;voando=false;mostra(atual);afunda(pl[atual]);salta()})(t0);
-}
-function afunda(l){const t0=performance.now();(function f(n){const u=(n-t0)/480;if(u>=1){l.removeAttribute("transform");if(!voando)mexe(pf,PE[atual],CHAO,0);return}const y=Math.sin(u*Math.PI*2)*(1-u)*20;l.setAttribute("transform",`translate(0 ${y.toFixed(1)})`);if(!voando)mexe(pf,PE[atual],CHAO+y,0);requestAnimationFrame(f)})(t0)}
-mexe(pf,PE[0],CHAO,0);mostra(0,false);
-bot.onclick=()=>{alvo=alvo==6?0:alvo+1;salta()};
-toq.forEach((b,i)=>{b.onclick=()=>{alvo=i;salta()};b.onpointerenter=()=>pl[i].classList.add("perto");b.onpointerleave=()=>pl[i].classList.remove("perto")});
-
 /* Horários (Wellhub). ?quando=2026-12-28T10:20 simula a hora */
 const H={1:[[6,11],[15,20]],2:[[6,11],[15,20]],3:[[6,11],[16,20]],4:[[6,11],[15,20]],5:[[6,12],[16,20]],6:[[8,11]],0:[]},D=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
 const FER=["01-01","04-21","05-01","09-07","10-12","11-02","11-15","11-20","12-25"];
@@ -76,5 +49,8 @@ agora();setInterval(agora,3e4);$("[data-ano]").textContent=(q||fmt.format(new Da
 
 /* entrada das seções, uma vez */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("v");io.unobserve(e.target)}}),{threshold:.15});$$("[data-v]").forEach(e=>PARADO?e.classList.add("v"):io.observe(e));
-window.gradual={quadro,estado:()=>({atual,alvo,voando})};
 })();
+/* o que tem: os itens entram uma vez */
+;(()=>{const s=document.querySelector(".oq"),g=s&&s.querySelector(".oq__g");if(!g||!("IntersectionObserver" in window))return;s.classList.add("esp");const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();s.classList.remove("esp")}},{threshold:.12});o.observe(g)})();
+/* barra do topo: logo pequena depois da logo grande e menu de tela cheia no celular */
+;(()=>{const b=document.querySelector(".bx"),h=b.querySelector(".bx__h"),m=document.getElementById("bx-menu"),t=document.querySelector(".topo"),a=v=>{m.hidden=!v;h.setAttribute("aria-expanded",v);h.setAttribute("aria-label",v?"Fechar menu":"Abrir menu");document.body.style.overflow=v?"hidden":"";r()},r=()=>b.classList.toggle("on",!m.hidden||scrollY>t.offsetHeight*.6);h.addEventListener("click",()=>a(m.hidden));m.querySelectorAll("a").forEach(x=>x.addEventListener("click",()=>a(false)));addEventListener("keydown",e=>{if(e.key=="Escape"&&!m.hidden){a(false);h.focus()}});matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches&&!m.hidden)a(false)});addEventListener("scroll",r,{passive:true});r()})();
